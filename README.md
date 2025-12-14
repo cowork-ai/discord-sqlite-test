@@ -1,5 +1,5 @@
 ```
-wjkoh@Woojongs-MacBook-Pro-2 ~/discord-sqlite-test (main)> k6 run stress_test.js
+$ k6 run stress_test.js
 
          /\      Grafana   /‾‾/
     /\  /  \     |\  __   /  /
