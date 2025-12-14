@@ -1,5 +1,4 @@
 ```
-```
 wjkoh@Woojongs-MacBook-Pro-2 ~/discord-sqlite-test [124]> k6 run stress_test.js
 
          /\      Grafana   /‾‾/
