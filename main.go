@@ -18,16 +18,28 @@ func main() {
 	}
 	defer ro.Close()
 	defer rw.Close()
-	if _, err := rw.ExecContext(ctx, "create table if not exists foos(uuid text not null unique, version text, last_seen integer)"); err != nil {
+	if _, err := rw.ExecContext(
+		ctx,
+		"CREATE TABLE IF NOT EXISTS foos(uuid TEXT NOT NULL UNIQUE, version TEXT, last_seen INTEGER)",
+	); err != nil {
 		log.Fatal(err)
 	}
-	http.HandleFunc("POST /foos", func(w http.ResponseWriter, r *http.Request) {
-		if _, err := rw.ExecContext(ctx, "insert into foos(uuid, version, last_seen) values(?, ?, unixepoch()) on conflict(uuid) do update set version = excluded.version, last_seen = excluded.last_seen", r.FormValue("uuid"), r.FormValue("version")); err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		w.WriteHeader(http.StatusOK)
-	})
+	http.HandleFunc(
+		"POST /foos",
+		func(w http.ResponseWriter, r *http.Request) {
+			if _, err := rw.ExecContext(
+				r.Context(),
+				`INSERT INTO foos(uuid, version, last_seen) VALUES(?, ?, unixepoch())
+				ON CONFLICT(uuid) DO UPDATE
+				SET version = excluded.version, last_seen = excluded.last_seen`,
+				r.FormValue("uuid"),
+				r.FormValue("version"),
+			); err != nil {
+				http.Error(w, err.Error(), http.StatusInternalServerError)
+				return
+			}
+			w.WriteHeader(http.StatusOK)
+		})
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
 

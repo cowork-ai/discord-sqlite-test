@@ -18,12 +18,14 @@ export const options = {
   },
 };
 
+const myUuid = uuidv4();
+
 export default function () {
   const url = 'http://localhost:8080/foos';
 
   // Generate dynamic payload
   const payload = {
-    uuid: uuidv4(),
+    uuid: myUuid,
     version: `v-${randomString(5)}`,
   };
 
